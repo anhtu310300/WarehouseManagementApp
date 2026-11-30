@@ -1,5 +1,6 @@
-﻿using FluentValidation;
+using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using warehouse_api.Common.Responses;
 using warehouse_api.DTOs.Payments;
@@ -9,6 +10,7 @@ namespace warehouse_api.Controllers;
 
 [ApiController]
 [Route("api/payments")]
+[Authorize(Roles = "Admin,Manager")]
 public class PaymentsController : ControllerBase
 {
     private readonly IPaymentService _paymentService;
@@ -161,6 +163,7 @@ public class PaymentsController : ControllerBase
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

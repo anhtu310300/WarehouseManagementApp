@@ -1,5 +1,6 @@
-﻿using FluentValidation;
+using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using warehouse_api.Common.Responses;
 using warehouse_api.DTOs.Customers;
@@ -9,6 +10,7 @@ namespace warehouse_api.Controllers;
 
 [ApiController]
 [Route("api/customers")]
+[Authorize]
 public class CustomersController : ControllerBase
 {
     private readonly ICustomerService _customerService;
@@ -73,6 +75,7 @@ public class CustomersController : ControllerBase
             });
     }
 
+    [Authorize(Roles = "Admin,Manager,Employee")]
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromBody] CreateCustomerRequestDto request)
@@ -99,6 +102,7 @@ public class CustomersController : ControllerBase
             });
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
         int id,
@@ -138,6 +142,7 @@ public class CustomersController : ControllerBase
             });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

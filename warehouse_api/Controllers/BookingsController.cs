@@ -1,5 +1,6 @@
-﻿using FluentValidation;
+using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using warehouse_api.Common.Responses;
 using warehouse_api.DTOs.Bookings;
@@ -9,6 +10,7 @@ namespace warehouse_api.Controllers;
 
 [ApiController]
 [Route("api/bookings")]
+[Authorize]
 public class BookingsController : ControllerBase
 {
     private readonly IBookingService _bookingService;
@@ -34,6 +36,7 @@ public class BookingsController : ControllerBase
         _calendarValidator = calendarValidator;
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -48,6 +51,7 @@ public class BookingsController : ControllerBase
             });
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -100,6 +104,7 @@ public class BookingsController : ControllerBase
             });
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpPost]
     public async Task<IActionResult> Create( [FromBody] CreateBookingRequestDto request)
     {
@@ -141,6 +146,7 @@ public class BookingsController : ControllerBase
 
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateBookingRequestDto request)
     {
@@ -194,6 +200,7 @@ public class BookingsController : ControllerBase
 
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {

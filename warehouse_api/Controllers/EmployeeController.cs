@@ -1,5 +1,6 @@
-﻿using FluentValidation;
+using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using warehouse_api.Common.Responses;
 using warehouse_api.DTOs.Employees;
@@ -9,6 +10,7 @@ namespace warehouse_api.Controllers;
 
 [ApiController]
 [Route("api/employees")]
+[Authorize(Roles = "Admin")]
 public class EmployeesController : ControllerBase
 {
     private readonly IEmployeeService _employeeService;

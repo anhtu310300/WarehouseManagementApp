@@ -21,4 +21,21 @@ public class WarehouseDbContext : DbContext
 
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<Payment> Payments => Set<Payment>();
+
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<RefreshToken>()
+            .HasIndex(token => token.TokenHash)
+            .IsUnique();
+
+        modelBuilder.Entity<RefreshToken>()
+            .HasOne<Employee>()
+            .WithMany()
+            .HasForeignKey(token => token.EmpId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
 }

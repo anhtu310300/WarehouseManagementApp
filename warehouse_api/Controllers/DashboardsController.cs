@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using warehouse_api.Common.Responses;
 using warehouse_api.DTOs.Dashboards;
 using warehouse_api.Services.Interfaces;
@@ -7,6 +8,7 @@ namespace warehouse_api.Controllers;
 
 [ApiController]
 [Route("api/dashboards")]
+[Authorize]
 public class DashboardsController : ControllerBase
 {
     private readonly IDashboardService
@@ -18,6 +20,7 @@ public class DashboardsController : ControllerBase
         _dashboardService = dashboardService;
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpGet("warehouses/{warehouseId:int}")]
     public async Task<IActionResult> GetWarehouseDashboard(
         int warehouseId,
@@ -55,6 +58,7 @@ public class DashboardsController : ControllerBase
             });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet("owner")]
     public async Task<IActionResult> GetOwnerDashboard()
     {

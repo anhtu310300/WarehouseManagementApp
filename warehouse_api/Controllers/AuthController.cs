@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using warehouse_api.Common.Responses;
 using warehouse_api.DTOs.Auth;
@@ -10,9 +11,10 @@ namespace warehouse_api.Controllers
     [Route("api/auth")]
     public class AuthController : ControllerBase
     {
+        private const string RefreshCookieName = "warehouse_refresh";
+
         private readonly IAuthService _authService;
-        private readonly IValidator<LoginRequestDto>
-            _loginValidator;
+        private readonly IValidator<LoginRequestDto> _loginValidator;
 
         public AuthController(
             IAuthService authService,
@@ -22,15 +24,17 @@ namespace warehouse_api.Controllers
             _loginValidator = loginValidator;
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
-        public async Task<IActionResult> Login ([FromBody] LoginRequestDto request)
+        public async Task<IActionResult> Login(
+            [FromBody] LoginRequestDto request)
         {
-            var validationResult =
-            await _loginValidator.ValidateAsync(request);
+            var validation =
+                await _loginValidator.ValidateAsync(request);
 
-            if (!validationResult.IsValid)
+            if (!validation.IsValid)
             {
-                var messages = validationResult.Errors
+                var messages = validation.Errors
                     .Select(error => error.ErrorMessage)
                     .Distinct()
                     .ToList();
@@ -43,31 +47,120 @@ namespace warehouse_api.Controllers
                 });
             }
 
-
             try
             {
-                var loginReponse = await _authService.LoginAsync(request);
+                var result = await _authService.LoginAsync(request);
+
+                SetRefreshCookie(
+                    result.RefreshToken,
+                    result.RefreshTokenExpiresAtUtc);
 
                 return Ok(new ApiResponse<LoginResponseDto>
                 {
-                    Data = loginReponse,
+                    Data = result.Response,
                     Message = "Login successful",
                     IsSuccess = true
                 });
             }
-
             catch (UnauthorizedAccessException exception)
             {
-                return Unauthorized(new ApiResponse<object?>
+                return UnauthorizedFailure(exception.Message);
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh()
+        {
+            var rawRefreshToken =
+                Request.Cookies[RefreshCookieName];
+
+            if (string.IsNullOrWhiteSpace(rawRefreshToken))
+            {
+                return UnauthorizedFailure(
+                    "Refresh token is missing.");
+            }
+
+            try
+            {
+                var result =
+                    await _authService.RefreshAsync(rawRefreshToken);
+
+                SetRefreshCookie(
+                    result.RefreshToken,
+                    result.RefreshTokenExpiresAtUtc);
+
+                return Ok(new ApiResponse<LoginResponseDto>
                 {
-                    Data = null,
-                    ErrorMessages = new List<string>
-                    {
-                        exception.Message
-                    },
-                    IsSuccess = false
+                    Data = result.Response,
+                    Message = "Token refreshed successfully",
+                    IsSuccess = true
                 });
             }
+            catch (UnauthorizedAccessException exception)
+            {
+                ClearRefreshCookie();
+
+                return UnauthorizedFailure(exception.Message);
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost("revoke")]
+        public async Task<IActionResult> Revoke()
+        {
+            await _authService.RevokeAsync(
+                Request.Cookies[RefreshCookieName]);
+
+            ClearRefreshCookie();
+
+            return Ok(new ApiResponse<object?>
+            {
+                Data = null,
+                Message = "Logged out successfully",
+                IsSuccess = true
+            });
+        }
+
+        private void SetRefreshCookie(
+            string refreshToken,
+            DateTime expiresAtUtc)
+        {
+            Response.Cookies.Append(
+                RefreshCookieName,
+                refreshToken,
+                new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.None,
+                    Path = "/api/auth",
+                    Expires = expiresAtUtc
+                });
+        }
+
+        private void ClearRefreshCookie()
+        {
+            Response.Cookies.Delete(
+                RefreshCookieName,
+                new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.None,
+                    Path = "/api/auth"
+                });
+        }
+
+        private UnauthorizedObjectResult UnauthorizedFailure(
+            string message)
+        {
+            return Unauthorized(new ApiResponse<object?>
+            {
+                Data = null,
+                ErrorMessages = new List<string> { message },
+                IsSuccess = false
+            });
         }
     }
 }

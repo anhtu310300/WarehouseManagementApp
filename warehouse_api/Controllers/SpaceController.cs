@@ -1,5 +1,6 @@
-﻿using FluentValidation;
+using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using warehouse_api.Common.Responses;
 using warehouse_api.DTOs.Spaces;
@@ -9,6 +10,7 @@ namespace warehouse_api.Controllers;
 
 [ApiController]
 [Route("api/spaces")]
+[Authorize]
 public class SpacesController : ControllerBase
 {
     private readonly ISpaceService _spaceService;
@@ -103,6 +105,7 @@ public class SpacesController : ControllerBase
             });
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpPost]
     public async Task<IActionResult> Create(
         [FromBody] CreateSpaceRequestDto request)
@@ -129,6 +132,7 @@ public class SpacesController : ControllerBase
             });
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
         int id,
@@ -168,6 +172,7 @@ public class SpacesController : ControllerBase
             });
     }
 
+    [Authorize(Roles = "Admin,Manager")]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
