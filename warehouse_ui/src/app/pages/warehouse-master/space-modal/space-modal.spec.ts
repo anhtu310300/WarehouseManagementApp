@@ -32,7 +32,6 @@ describe('SpaceModal', () => {
       warehouseId: 1,
       title: 'Test warehouse',
     });
-    component.isOpen = true;
     component.getAllSpace();
     fixture.detectChanges();
 

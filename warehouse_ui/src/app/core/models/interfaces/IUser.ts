@@ -4,3 +4,7 @@ export interface IUser {
   userName: string;
   role: string;
 }
+export interface IAuthLoginResponse extends IUser {
+  accessToken: string;
+  accessTokenExpiresAtUtc: string;
+}

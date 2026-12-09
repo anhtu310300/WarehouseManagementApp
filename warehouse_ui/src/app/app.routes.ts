@@ -9,6 +9,7 @@ import { EmployeeList } from './pages/employee/employee-list/employee-list';
 import { NewEmployee } from './pages/employee/new-employee/new-employee';
 import { BookingList } from './pages/booking/booking-list/booking-list';
 import { BookingForm } from './pages/booking/booking-form/booking-form';
+import { Dashboard } from './pages/dashboard/dashboard/dashboard';
 
 export const routes: Routes = [
   {
@@ -53,6 +54,10 @@ export const routes: Routes = [
         path: 'booking-form/:bookingid',
         component: BookingForm,
       },
+      {
+        path: 'dashboard',
+        component: Dashboard,
+      }
     ],
   },
 ];

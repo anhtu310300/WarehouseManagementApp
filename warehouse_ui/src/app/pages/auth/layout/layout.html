@@ -13,29 +13,23 @@
     <nav class="sidebar-nav" aria-label="Workspace navigation">
       <span class="nav-section-label">Workspace</span>
 
-      <a class="nav-item" href="#" title="Overview">
+      @if (loggedUser.role === 'Admin' || loggedUser.role === 'Manager') {
+      <a class="nav-item" routerLink="/admin/dashboard" routerLinkActive="active" title="Overview">
         <i class="fa-solid fa-chart-pie" aria-hidden="true"></i>
         <span class="nav-label">Overview</span>
       </a>
+      }
       <a class="nav-item" routerLink="/admin/warehouse-list" routerLinkActive="active" title="Warehouses">
         <i class="fa-solid fa-warehouse" aria-hidden="true"></i>
         <span class="nav-label">Warehouses</span>
-      </a>
-      <a class="nav-item" href="#" title="Spaces">
-        <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
-        <span class="nav-label">Spaces</span>
       </a>
       <a class="nav-item" routerLink="/admin/client-list" routerLinkActive="active" title="Customers">
         <i class="fa-solid fa-users" aria-hidden="true"></i>
         <span class="nav-label">Customers</span>
       </a>
       <a class="nav-item" routerLink="/admin/bookings" routerLinkActive="active" title="Bookings">
-        <i class="fa-solid fa-calendar-check" aria-hidden="true" ></i>
+        <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
         <span class="nav-label">Bookings</span>
-      </a>
-      <a class="nav-item" href="#" title="Payments">
-        <i class="fa-solid fa-credit-card" aria-hidden="true"></i>
-        <span class="nav-label">Payments</span>
       </a>
       <a class="nav-item" routerLink="/admin/employees" routerLinkActive="active" title="Employees">
         <i class="fa-solid fa-user-group" aria-hidden="true"></i>
@@ -61,13 +55,8 @@
 
   <section class="app-workspace">
     <header class="app-header">
-      <button
-        class="sidebar-toggle"
-        type="button"
-        aria-controls="app-sidebar"
-        aria-expanded="true"
-        title="Toggle sidebar"
-      >
+      <button class="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true"
+        title="Toggle sidebar">
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
         <span class="visually-hidden">Toggle sidebar</span>
       </button>
@@ -86,8 +75,8 @@
         <div class="header-user" aria-label="Current user">
           <span class="user-avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
           <span class="user-copy">
-          <strong>{{loggedUser.empName}}</strong>
-          <small>{{loggedUser.role}}</small>
+            <strong>{{loggedUser.empName}}</strong>
+            <small>{{loggedUser.role}}</small>
           </span>
           <i class="fa-solid fa-chevron-down header-user-chevron" aria-hidden="true"></i>
         </div>
@@ -95,13 +84,13 @@
     </header>
 
     <main class="page-content">
-        <router-outlet></router-outlet>
+      <router-outlet></router-outlet>
     </main>
   </section>
 </div>
 
 @if (isShowLoader()) {
-  <div class="loading-overlay" role="status" aria-label="Đang xử lý">
-    <img src="/loaderGif.gif" alt="" />
-  </div>
+<div class="loading-overlay" role="status" aria-label="Đang xử lý">
+  <img src="/loaderGif.gif" alt="" />
+</div>
 }

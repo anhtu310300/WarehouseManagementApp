@@ -57,8 +57,6 @@ export class BookingList implements OnInit, OnDestroy {
         if (res.isSuccess) {
           alert(res.message);
           this.getAllBooking();
-        } else {
-          alert(res.errorMessages);
         }
       },
       error: (err: HttpErrorResponse) => {

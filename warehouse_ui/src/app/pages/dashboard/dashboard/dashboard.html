@@ -1,0 +1,258 @@
+<section class="dashboard-page">
+  <header class="page-header">
+    <p class="eyebrow">Warehouse management</p>
+    <h2>Overview</h2>
+    <p class="page-description">
+      Monitor business totals and daily warehouse availability.
+    </p>
+  </header>
+
+  @if (role === 'Admin') {
+    <section class="dashboard-panel">
+      <header class="panel-header">
+        <div>
+          <h3>Business overview</h3>
+          <p>All-time totals across your warehouses</p>
+        </div>
+
+        <button
+          class="secondary-button"
+          type="button"
+          (click)="getOwnerDashboard()"
+          [disabled]="isOwnerLoading()"
+        >
+          <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+          Refresh
+        </button>
+      </header>
+
+      @if (isOwnerLoading()) {
+        <p class="empty-state" role="status">Loading overview...</p>
+      } @else if (ownerDashboard(); as item) {
+        <div class="summary-grid panel-body">
+          <article class="summary-card">
+            <span class="summary-icon">
+              <i class="fa-solid fa-warehouse" aria-hidden="true"></i>
+            </span>
+            <div>
+              <small>Warehouses</small>
+              <strong>{{ item.totalWarehouses | number }}</strong>
+            </div>
+          </article>
+
+          <article class="summary-card">
+            <span class="summary-icon">
+              <i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
+            </span>
+            <div>
+              <small>Spaces</small>
+              <strong>{{ item.totalSpaces | number }}</strong>
+              <p>
+                {{ item.activeSpaces }} active ·
+                {{ item.inactiveSpaces }} inactive
+              </p>
+            </div>
+          </article>
+
+          <article class="summary-card">
+            <span class="summary-icon">
+              <i class="fa-solid fa-users" aria-hidden="true"></i>
+            </span>
+            <div>
+              <small>Customers</small>
+              <strong>{{ item.totalCustomers | number }}</strong>
+            </div>
+          </article>
+
+          <article class="summary-card">
+            <span class="summary-icon">
+              <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+            </span>
+            <div>
+              <small>Employees</small>
+              <strong>{{ item.totalEmployees | number }}</strong>
+              <p>{{ item.activeEmployees }} active employees</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="finance-grid panel-body">
+          <article>
+            <small>Total booking amount</small>
+            <strong>{{ item.totalBookingAmount | number: '1.2-2' }}</strong>
+            <p>{{ item.totalBookings }} bookings</p>
+          </article>
+
+          <article>
+            <small>Total paid</small>
+            <strong class="success">
+              {{ item.totalPaidAmount | number: '1.2-2' }}
+            </strong>
+            <p>Completed payments only</p>
+          </article>
+
+          <article>
+            <small>Remaining amount</small>
+            <strong class="accent">
+              {{ item.remainingAmount | number: '1.2-2' }}
+            </strong>
+            <p>Booking amount minus completed payments</p>
+          </article>
+
+          <article>
+            <small>Payments</small>
+            <strong>{{ item.totalPayments | number }}</strong>
+            <p>{{ item.completedPayments }} completed</p>
+          </article>
+        </div>
+      } @else {
+        <p class="empty-state">No overview data available.</p>
+      }
+    </section>
+  }
+
+  @if (role === 'Admin' || role === 'Manager') {
+    <section class="dashboard-panel">
+      <header class="panel-header">
+        <div>
+          <h3>Warehouse availability</h3>
+          <p>Select a warehouse and date to view its spaces.</p>
+        </div>
+      </header>
+
+      <form
+        class="filter-form"
+        [formGroup]="filterForm"
+        (ngSubmit)="getWarehouseDashboard()"
+      >
+        <div class="field-group">
+          <label for="dashboard-warehouse">Warehouse</label>
+          <select id="dashboard-warehouse" formControlName="warehouseId">
+            <option [ngValue]="0">Select warehouse</option>
+            @for (item of warehouseList(); track item.warehouseId) {
+              <option [ngValue]="item.warehouseId">
+                {{ item.title }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="dashboard-date">Date</label>
+          <input
+            id="dashboard-date"
+            type="date"
+            formControlName="date"
+          />
+        </div>
+
+        <button
+          class="primary-button"
+          type="submit"
+          [disabled]="filterForm.invalid || isShowLoader()"
+        >
+          <i class="fa-solid fa-filter" aria-hidden="true"></i>
+          View dashboard
+        </button>
+      </form>
+
+      @if (isShowLoader()) {
+        <p class="empty-state" role="status">Loading warehouse data...</p>
+      } @else if (warehouseDashboard(); as item) {
+        <div class="warehouse-heading panel-body">
+          <div>
+            <h3>{{ item.warehouseName }}</h3>
+            <p>
+              {{ item.dashboardDate | date: 'dd/MM/yyyy' }} ·
+              Warehouse footprint:
+              {{ item.warehouseAreaSqft | number }} sq. ft.
+            </p>
+          </div>
+          <span class="count-badge">{{ item.totalSpaces }} spaces</span>
+        </div>
+
+        <div class="summary-grid panel-body">
+          <article class="metric-card">
+            <small>Total space area</small>
+            <strong>{{ item.totalSpaceAreaSqft | number }}</strong>
+            <p>sq. ft.</p>
+          </article>
+
+          <article class="metric-card">
+            <small>Booked area</small>
+            <strong class="accent">
+              {{ item.bookedAreaSqft | number }}
+            </strong>
+            <p>sq. ft.</p>
+          </article>
+
+          <article class="metric-card">
+            <small>Available area</small>
+            <strong class="success">
+              {{ item.availableAreaSqft | number }}
+            </strong>
+            <p>sq. ft.</p>
+          </article>
+
+          <article class="metric-card">
+            <small>Active bookings</small>
+            <strong>{{ item.activeBookings | number }}</strong>
+            <p>On the selected date</p>
+          </article>
+        </div>
+
+        <div class="table-scroll">
+          <table class="dashboard-table">
+            <thead>
+              <tr>
+                <th scope="col">Space</th>
+                <th scope="col">Total area</th>
+                <th scope="col">Booked area</th>
+                <th scope="col">Available area</th>
+                <th scope="col">Active bookings</th>
+                <th scope="col">Availability</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (space of item.spaces; track space.spaceId) {
+                <tr>
+                  <td><strong>{{ space.spaceName }}</strong></td>
+                  <td>{{ space.totalAreaSqft | number }} sq. ft.</td>
+                  <td>{{ space.bookedAreaSqft | number }} sq. ft.</td>
+                  <td>{{ space.availableAreaSqft | number }} sq. ft.</td>
+                  <td>{{ space.activeBookings | number }}</td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [class.available]="space.isAvailable"
+                      [class.full]="!space.isAvailable"
+                    >
+                      {{ space.isAvailable ? 'Available' : 'Full' }}
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" class="empty-state">
+                    No active spaces in this warehouse.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="empty-state">
+          Select a warehouse and date to view availability.
+        </p>
+      }
+    </section>
+  } @else {
+    <section class="dashboard-panel">
+      <p class="empty-state">
+        Dashboard access is available to Admin and Manager accounts.
+      </p>
+    </section>
+  }
+</section>
